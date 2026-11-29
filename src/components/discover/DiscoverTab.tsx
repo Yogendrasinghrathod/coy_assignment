@@ -13,7 +13,6 @@ export function DiscoverTab() {
   const [profiles, setProfiles] = useState<PublicProfile[]>([]);
   const [matches, setMatches] = useState<PublicProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [matched, setMatched] = useState<PublicProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
@@ -53,7 +52,6 @@ export function DiscoverTab() {
   }, [loadFeed, loadMatches]);
 
   const onSwipe = async (profile: PublicProfile, action: SwipeAction) => {
-    setBusy(true);
     setProfiles((current) => current.filter((item) => item.id !== profile.id));
     try {
       const res = await fetch("/api/swipe", {
@@ -75,8 +73,6 @@ export function DiscoverTab() {
       }
     } catch {
       setProfiles((current) => [profile, ...current]);
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -144,7 +140,7 @@ export function DiscoverTab() {
         ) : profiles.length === 0 ? (
           <EmptyFeed onViewMatches={() => setView("matches")} />
         ) : (
-          <SwipeDeck profiles={profiles} onSwipe={onSwipe} disabled={busy} />
+          <SwipeDeck profiles={profiles} onSwipe={onSwipe} />
         )}
       </div>
 
